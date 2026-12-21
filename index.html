@@ -448,13 +448,8 @@
     }
 
     .card.done {
-        background: var(--highlight-soft);
-        border-color: color-mix(in srgb, var(--highlight) 55%, var(--border));
-    }
-
-    .card.done {
-      background: var(--card-done);
-      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+      background: var(--highlight-soft);
+      border-color: color-mix(in srgb, var(--highlight) 55%, var(--border));
     }
 
     .card.dragging {
@@ -507,8 +502,6 @@
       transform: scale(0.5);
       transition: opacity 0.15s ease, transform 0.2s ease;
     }
-
-    [data-theme="dark"] .checkmark svg { stroke: #0D1611; }
 
     .checkbox-input:checked + .checkmark {
       background: var(--highlight);
@@ -788,7 +781,17 @@
       { id: "li_zip", name: "Zip", subtitle: "LinkedIn · Numbered path", url: LINKEDIN_HUB_URL },
       { id: "li_mini_sudoku", name: "Mini Sudoku", subtitle: "LinkedIn · 6x6 grid", url: LINKEDIN_HUB_URL },
       { id: "li_patches", name: "Patches", subtitle: "LinkedIn · Grid tiling", url: LINKEDIN_HUB_URL },
-      { id: "li_wend", name: "Wend", subtitle: "LinkedIn · Hidden word paths", url: LINKEDIN_HUB_URL }
+      { id: "li_wend", name: "Wend", subtitle: "LinkedIn · Hidden word paths", url: LINKEDIN_HUB_URL },
+      { id: "weaver", name: "Weaver", subtitle: "Ladder · Connect start to end word", url: "https://weavergame.org/" },
+      { id: "word-escalator", name: "Word Escalator", subtitle: "Ladder · Daily word ladder puzzle", url: "https://wordescalator.com/" },
+      { id: "cladder", name: "Cladder", subtitle: "Timed · 60s one-letter clue sprint", url: "https://playcladder.com/" },
+      { id: "weaver-x", name: "Weaver X", subtitle: "Ladder · Varying-length word ladder", url: "https://wordwormdormdork.com/#/x" },
+      { id: "feetle", name: "Feetle", subtitle: "Ladder · Word ladder to FEET", url: "https://feetle.fun/" },
+      { id: "wrd-link", name: "WRD LINK", subtitle: "Ladder · One-letter ladder puzzles", url: "https://wrdlink.io/" },
+      { id: "wordsmyth", name: "Wordsmyth", subtitle: "Ladder · Rules-based word ladder", url: "https://playwordsmyth.com/" },
+      { id: "wayword", name: "Wayword", subtitle: "Twist · Add, drop, or swap one letter", url: "https://wayword.fun/" },
+      { id: "whittle", name: "Whittle", subtitle: "Twist · Expand or collapse by one letter", url: "https://playwhittle.com/" },
+      { id: "raddle", name: "Raddle", subtitle: "Twist · Clue-driven word links", url: "https://raddle.quest/" }
     ];
 
     const STORAGE_KEY = "daily_word_games_v5";
@@ -1166,7 +1169,7 @@
         }
         const subEl = document.createElement("div");
         subEl.className = "subtitle";
-        subEl.textContent = game.subtitle || "Daily game";
+        subEl.textContent = game.subtitle || game.desc || "Daily game";
         info.append(titleRow, subEl);
 
         label.append(input, checkmark, info);
