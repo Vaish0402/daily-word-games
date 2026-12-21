@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1F3D2B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Word Games" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Daily Word Games Hub</title>
+  <style>
+    :root {
+      --bg: #E8DCC4;
+      --surface: #F7F2E7;
+      --surface-subtle: #DFD2B8;
+      --card-done: #DCE9DF;
+      --text: #1F3D2B;
+      --muted: #52675B;
+      --border: #CBBBA0;
+      --accent: #1F3D2B;
+      --accent-soft: rgba(31, 61, 43, 0.12);
+      --accent-hover: #162D20;
+      --highlight: #8B5CF6;
+      --highlight-soft: rgba(139, 92, 246, 0.16);
+      --highlight-hover: #7C3AED;
+      --danger: #B91C1C;
+      --shadow: 0 1px 3px rgba(31, 61, 43, 0.06), 0 10px 26px rgba(31, 61, 43, 0.05);
+      --shadow-hover: 0 14px 32px rgba(31, 61, 43, 0.11);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0D1611;
+      --surface: #14221A;
+      --surface-subtle: #1D3025;
+      --card-done: #183324;
+      --text: #F2ECE0;
+      --muted: #9FB3A6;
+      --border: #284032;
+      --accent: #4ADE80;
+      --accent-soft: rgba(74, 222, 128, 0.15);
+      --accent-hover: #22C55E;
+      --highlight: #8B5CF6;
+      --highlight-soft: rgba(139, 92, 246, 0.22);
+      --highlight-hover: #A78BFA;
+      --danger: #F87171;
+      --shadow: 0 10px 26px rgba(0, 0, 0, 0.34);
+      --shadow-hover: 0 16px 34px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top right, var(--highlight-soft), transparent 42%),
+        radial-gradient(circle at top left, var(--accent-soft), transparent 48%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2.75rem 1.25rem 4.5rem;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hero-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 1.5rem 1.6rem 1.35rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.15rem;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.1rem;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 3vw, 2.05rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .date {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .viewing-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--highlight-soft);
+      color: var(--highlight);
+      border: 1px solid color-mix(in srgb, var(--highlight) 40%, transparent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.5rem 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--highlight);
+    }
+
+    .btn.primary {
+      background: var(--highlight);
+      color: #FFFFFF;
+      border-color: var(--highlight);
+    }
+
+    .btn.primary:hover {
+      background: var(--highlight-hover);
+      border-color: var(--highlight-hover);
+    }
+
+    .btn.active {
+      background: var(--highlight-soft);
+      border-color: var(--highlight);
+      color: var(--highlight);
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .status-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .countdown {
+      font-size: 0.78rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .streak-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.38rem;
+    }
+
+    .dot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.22rem;
+      font-size: 0.66rem;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .dot.partial {
+      background: var(--highlight-soft);
+      border-color: var(--highlight);
+    }
+
+    .dot.full {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--highlight));
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .calendar-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 1.2rem 1.35rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.15rem;
+    }
+
+    .calendar-panel.open { display: block; }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .cal-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+    }
+
+    .cal-weekdays {
+      margin-bottom: 0.35rem;
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      max-height: 48px;
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      position: relative;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .cal-day:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--highlight);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.partial {
+      background: var(--highlight-soft);
+      border-color: color-mix(in srgb, var(--highlight) 55%, var(--border));
+    }
+
+    .cal-day.full {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #F7F2E7;
+    }
+
+    [data-theme="dark"] .cal-day.full { color: #0D1611; }
+
+    .cal-day.selected {
+      outline: 2.5px solid var(--highlight);
+      outline-offset: 1px;
+    }
+
+    .cal-day.future {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .cal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-top: 0.85rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .legend-box {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .legend-box.partial {
+      background: var(--highlight-soft);
+      border-color: var(--highlight);
+    }
+
+    .legend-box.full {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .add-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.1rem 1.2rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .add-panel.open { display: block; }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .add-form input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    .add-form input:focus {
+      outline: 2px solid var(--highlight);
+      border-color: transparent;
+    }
+
+    .add-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+    }
+
+    .form-error {
+      color: var(--danger);
+      font-size: 0.82rem;
+      margin-top: 0.5rem;
+      min-height: 1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.1rem 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.25s ease, border-color 0.25s ease, opacity 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: color-mix(in srgb, var(--highlight) 45%, var(--border));
+    }
+
+    .card.done {
+      background: var(--card-done);
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+
+    .card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .card-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .checkbox-input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .checkmark {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .checkmark svg {
+      width: 15px;
+      height: 15px;
+      stroke: #F7F2E7;
+      stroke-width: 3;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.15s ease, transform 0.2s ease;
+    }
+
+    [data-theme="dark"] .checkmark svg { stroke: #0D1611; }
+
+    .checkbox-input:checked + .checkmark {
+      background: var(--accent);
+      border-color: var(--accent);
+      animation: pop 0.25s ease;
+    }
+
+    .checkbox-input:checked + .checkmark svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.85); }
+      55% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .info { min-width: 0; }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      transition: color 0.2s ease, opacity 0.2s ease;
+      overflow-wrap: anywhere;
+    }
+
+    .kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.08rem 0.38rem;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 0.18rem;
+      overflow-wrap: anywhere;
+    }
+
+    .card.done .title {
+      text-decoration: line-through;
+      opacity: 0.68;
+    }
+
+    .play-btn {
+      text-decoration: none;
+      background: var(--accent);
+      color: #F7F2E7;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.54rem 0.95rem;
+      border-radius: 11px;
+      white-space: nowrap;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    [data-theme="dark"] .play-btn { color: #0D1611; }
+
+    .play-btn:hover {
+      background: var(--accent-hover);
+      transform: scale(1.03);
+    }
+
+    .card.done .play-btn {
+      background: var(--surface-subtle);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .card-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px dashed var(--border);
+      padding-top: 0.6rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    body.editing .card-controls { display: flex; }
+
+    .mini-btns {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .mini-btn {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .mini-btn.danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 2.2rem 1rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 18px;
+    }
+
+    .all-done-banner {
+      margin-top: 1.5rem;
+      text-align: center;
+      font-weight: 700;
+      color: var(--highlight);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .all-done-banner.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .shortcuts-hint {
+      margin-top: 2rem;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 1.5rem 1rem 3.5rem; }
+      .hero-panel { padding: 1.2rem; border-radius: 18px; }
+      .kbd, .shortcuts-hint { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      #confetti { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="container">
+    <section class="hero-panel">
+      <header>
+        <div>
+          <h1>Daily Word Games</h1>
+          <div class="date">
+            <span id="todayDate"></span>
+            <span class="viewing-badge" id="viewingBadge" style="display:none;">Archive view</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn primary" id="copyRecapBtn" type="button">Copy Recap</button>
+          <button class="btn" id="themeBtn" type="button" title="Toggle theme (D)">Dark</button>
+          <button class="btn" id="resetBtn" type="button">Reset Day</button>
+        </div>
+      </header>
+
+      <div class="status-row">
+        <div class="status-meta">
+          <span id="streakLabel">Streak: 0 days (Best: 0)</span>
+          <span class="countdown" id="resetCountdown">Resets in —</span>
+        </div>
+        <div class="streak-dots" id="streakDots" aria-label="Last 7 days"></div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </section>
+
+    <section class="calendar-panel" id="calendarPanel" aria-label="Completion calendar">
+      <div class="cal-header">
+        <div class="cal-title" id="calTitle">Month Year</div>
+        <div class="cal-nav">
+          <button class="btn" id="prevMonthBtn" type="button" aria-label="Previous month">←</button>
+          <button class="btn" id="jumpTodayBtn" type="button">Today</button>
+          <button class="btn" id="nextMonthBtn" type="button" aria-label="Next month">→</button>
+        </div>
+      </div>
+      <div class="cal-weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div class="cal-days" id="calDays"></div>
+      <div class="cal-footer">
+        <div class="cal-legend">
+          <span class="legend-item"><span class="legend-box"></span>None</span>
+          <span class="legend-item"><span class="legend-box partial"></span>Partial</span>
+          <span class="legend-item"><span class="legend-box full"></span>All done</span>
+        </div>
+        <span id="calSelectedSummary">Click a date to inspect</span>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="btn" id="toggleCalBtn" type="button">Calendar</button>
+        <button class="btn" id="hideCompletedBtn" type="button" title="Toggle hide completed (H)">Hide Completed</button>
+        <button class="btn" id="editOrderBtn" type="button">Reorder / Edit</button>
+      </div>
+      <div class="toolbar-group">
+        <button class="btn" id="toggleAddBtn" type="button">+ Add Game</button>
+        <button class="btn" id="restoreDefaultsBtn" type="button" style="display:none;">Restore Defaults</button>
+      </div>
+    </div>
+
+    <section class="add-panel" id="addPanel" aria-label="Add custom game">
+      <form id="addGameForm">
+        <div class="add-form">
+          <input type="text" id="gameNameInput" placeholder="Game name (e.g. Quordle)" required maxlength="40" />
+          <input type="text" id="gameSubtitleInput" placeholder="Short subtitle (optional)" maxlength="60" />
+          <input type="url" id="gameUrlInput" placeholder="https://example.com" required />
+        </div>
+        <div class="form-error" id="formError"></div>
+        <div class="add-actions">
+          <button class="btn" id="cancelAddBtn" type="button">Cancel</button>
+          <button class="btn primary" type="submit">Save Game</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="grid" id="gameGrid"></div>
+    <div class="all-done-banner" id="allDoneBanner">All done for today. Come back tomorrow!</div>
+    <div class="shortcuts-hint">Shortcuts: <strong>1–9</strong> open game · <strong>D</strong> dark/light · <strong>H</strong> hide completed</div>
+  </div>
+
+  <script>
+    const LINKEDIN_HUB_URL = "https://www.linkedin.com/games";
+
+    const DEFAULT_GAMES = [
+      { id: "wordle", name: "Wordle", subtitle: "Guess the 5-letter word", url: "https://www.nytimes.com/games/wordle/index.html" },
+      { id: "strands", name: "Strands", subtitle: "Find the themed words", url: "https://www.nytimes.com/games/strands" },
+      { id: "sudoku", name: "Sudoku", subtitle: "Daily number puzzle", url: "https://www.nytimes.com/puzzles/sudoku" },
+      { id: "connections", name: "Connections", subtitle: "Group words in sets of 4", url: "https://www.nytimes.com/games/connections" },
+      { id: "poople", name: "Poople", subtitle: "Daily word game", url: "https://poople.io/" },
+      { id: "polygonle", name: "Polygonle", subtitle: "Guess the word from shapes", url: "https://www.polygonle.com/" },
+      { id: "li_queens", name: "Queens", subtitle: "LinkedIn · Logic grid", url: LINKEDIN_HUB_URL },
+      { id: "li_tango", name: "Tango", subtitle: "LinkedIn · Suns & moons", url: LINKEDIN_HUB_URL },
+      { id: "li_pinpoint", name: "Pinpoint", subtitle: "LinkedIn · Category clues", url: LINKEDIN_HUB_URL },
+      { id: "li_crossclimb", name: "Crossclimb", subtitle: "LinkedIn · Word ladder", url: LINKEDIN_HUB_URL },
+      { id: "li_zip", name: "Zip", subtitle: "LinkedIn · Numbered path", url: LINKEDIN_HUB_URL },
+      { id: "li_mini_sudoku", name: "Mini Sudoku", subtitle: "LinkedIn · 6x6 grid", url: LINKEDIN_HUB_URL },
+      { id: "li_patches", name: "Patches", subtitle: "LinkedIn · Grid tiling", url: LINKEDIN_HUB_URL },
+      { id: "li_wend", name: "Wend", subtitle: "LinkedIn · Hidden word paths", url: LINKEDIN_HUB_URL }
+    ];
+
+    const STORAGE_KEY = "daily_word_games_v5";
+    const THEME_KEY = "daily_word_games_theme_forest";
+
+    function toKey(dateObj) {
+      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, "0")}-${String(dateObj.getDate()).padStart(2, "0")}`;
+    }
+
+    function dateKeyFromOffset(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return toKey(d);
+    }
+
+    function formatDateKey(key) {
+      const [y, m, d] = key.split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+        weekday: "long",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const diffMs = Math.max(0, midnight - now);
+      const hours = Math.floor(diffMs / 3600000);
+      const mins = Math.floor((diffMs % 3600000) / 60000);
+      document.getElementById("resetCountdown").textContent = `Resets in ${hours}h ${mins}m`;
+    }
+
+    function mergeLinkedInDefaults(games) {
+      const existingIds = new Set(games.map((g) => g.id));
+      const liGames = DEFAULT_GAMES.filter((g) => g.id.startsWith("li_") && !existingIds.has(g.id));
+      return [...games, ...liGames];
+    }
+
+    function loadStore() {
+      const fallback = {
+        history: {},
+        bestStreak: 0,
+        games: DEFAULT_GAMES.map((g) => ({ ...g })),
+        hideCompleted: false
+      };
+
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (raw && typeof raw === "object") {
+          const games = Array.isArray(raw.games) && raw.games.length ? raw.games : fallback.games;
+          return {
+            history: raw.history || {},
+            bestStreak: Number(raw.bestStreak) || 0,
+            games,
+            hideCompleted: Boolean(raw.hideCompleted)
+          };
+        }
+
+        const v4 = JSON.parse(localStorage.getItem("daily_word_games_v4") || "null");
+        if (v4 && typeof v4 === "object") {
+          const baseGames = Array.isArray(v4.games) && v4.games.length ? v4.games : fallback.games.slice(0, 6);
+          return {
+            history: v4.history || {},
+            bestStreak: Number(v4.bestStreak) || 0,
+            games: mergeLinkedInDefaults(baseGames),
+            hideCompleted: Boolean(v4.hideCompleted)
+          };
+        }
+
+        const v3 = JSON.parse(localStorage.getItem("daily_word_games_v3") || "null");
+        const v2 = JSON.parse(localStorage.getItem("daily_word_games_v2") || "null");
+        const history = { ...(v3?.history || {}) };
+        if (v2?.date && v2?.done && !history[v2.date]) history[v2.date] = v2.done;
+        return { ...fallback, history, bestStreak: Number(v3?.bestStreak) || 0 };
+      } catch {
+        return fallback;
+      }
+    }
+
+    let store = loadStore();
+    let selectedDateKey = dateKeyFromOffset(0);
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let calendarOpen = false;
+    let editMode = false;
+    let draggedId = null;
+
+    const todayKey = () => dateKeyFromOffset(0);
+    if (!store.history[todayKey()]) store.history[todayKey()] = {};
+
+    function saveStore() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
+
+    function isDayComplete(key) {
+      const day = store.history[key];
+      if (!day || !store.games.length) return false;
+      return store.games.every((g) => Boolean(day[g.id]));
+    }
+
+    function computeStreaks() {
+      const todayDone = isDayComplete(todayKey());
+      let currentStreak = 0;
+      let cursor = todayDone ? 0 : -1;
+      while (isDayComplete(dateKeyFromOffset(cursor))) {
+        currentStreak++;
+        cursor--;
+      }
+
+      const completedDates = Object.keys(store.history).filter(isDayComplete).sort();
+      let best = store.bestStreak || 0;
+      let run = 0;
+      let prevTime = null;
+
+      for (const k of completedDates) {
+        const [y, m, d] = k.split("-").map(Number);
+        const t = new Date(y, m - 1, d).getTime();
+        if (prevTime !== null && Math.round((t - prevTime) / 86400000) === 1) {
+          run++;
+        } else {
+          run = 1;
+        }
+        prevTime = t;
+        if (run > best) best = run;
+      }
+
+      best = Math.max(best, currentStreak);
+      store.bestStreak = best;
+      return { currentStreak, best };
+    }
+
+    let confettiFired = isDayComplete(todayKey());
+
+    const gridEl = document.getElementById("gameGrid");
+    const progressBar = document.getElementById("progressBar");
+    const bannerEl = document.getElementById("allDoneBanner");
+    const dateEl = document.getElementById("todayDate");
+    const viewingBadge = document.getElementById("viewingBadge");
+    const themeBtn = document.getElementById("themeBtn");
+    const copyRecapBtn = document.getElementById("copyRecapBtn");
+    const streakLabel = document.getElementById("streakLabel");
+    const streakDots = document.getElementById("streakDots");
+    const calendarPanel = document.getElementById("calendarPanel");
+    const toggleCalBtn = document.getElementById("toggleCalBtn");
+    const calTitle = document.getElementById("calTitle");
+    const calDays = document.getElementById("calDays");
+    const calSelectedSummary = document.getElementById("calSelectedSummary");
+    const hideCompletedBtn = document.getElementById("hideCompletedBtn");
+    const editOrderBtn = document.getElementById("editOrderBtn");
+    const toggleAddBtn = document.getElementById("toggleAddBtn");
+    const restoreDefaultsBtn = document.getElementById("restoreDefaultsBtn");
+    const addPanel = document.getElementById("addPanel");
+    const addGameForm = document.getElementById("addGameForm");
+    const cancelAddBtn = document.getElementById("cancelAddBtn");
+    const formError = document.getElementById("formError");
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "dark" ? "Light" : "Dark";
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    themeBtn.addEventListener("click", toggleTheme);
+
+    function toggleHideCompleted() {
+      store.hideCompleted = !store.hideCompleted;
+      saveStore();
+      render();
+    }
+
+    function moveGame(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= store.games.length) return;
+      const [item] = store.games.splice(index, 1);
+      store.games.splice(target, 0, item);
+      saveStore();
+      render();
+    }
+
+    function reorderById(sourceId, targetId) {
+      if (!sourceId || !targetId || sourceId === targetId) return;
+      const from = store.games.findIndex((g) => g.id === sourceId);
+      const to = store.games.findIndex((g) => g.id === targetId);
+      if (from === -1 || to === -1) return;
+      const [moved] = store.games.splice(from, 1);
+      store.games.splice(to, 0, moved);
+      saveStore();
+      render();
+    }
+
+    function deleteGame(id) {
+      if (store.games.length <= 1) {
+        alert("Keep at least one game in the list.");
+        return;
+      }
+      store.games = store.games.filter((g) => g.id !== id);
+      saveStore();
+      render();
+    }
+
+    function renderStreakBar() {
+      const { currentStreak, best } = computeStreaks();
+      streakLabel.textContent = `Streak: ${currentStreak} ${currentStreak === 1 ? "day" : "days"} (Best: ${best})`;
+
+      streakDots.innerHTML = "";
+      for (let i = -6; i <= 0; i++) {
+        const key = dateKeyFromOffset(i);
+        const day = store.history[key] || {};
+        const count = store.games.filter((g) => Boolean(day[g.id])).length;
+        const d = new Date();
+        d.setDate(d.getDate() + i);
+        const label = d.toLocaleDateString(undefined, { weekday: "narrow" });
+
+        const wrap = document.createElement("div");
+        wrap.className = "dot-wrap";
+        const dot = document.createElement("span");
+        dot.className = "dot" + (count === store.games.length && store.games.length > 0 ? " full" : count > 0 ? " partial" : "");
+        dot.title = `${key}: ${count}/${store.games.length}`;
+        const txt = document.createElement("span");
+        txt.textContent = label;
+        wrap.append(dot, txt);
+        streakDots.appendChild(wrap);
+      }
+    }
+
+    function renderCalendar() {
+      const firstOfMonth = new Date(calYear, calMonth, 1);
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const startWeekday = firstOfMonth.getDay();
+      const today = todayKey();
+
+      calTitle.textContent = firstOfMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+      calDays.innerHTML = "";
+
+      for (let i = 0; i < startWeekday; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-day empty";
+        calDays.appendChild(empty);
+      }
+
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const key = toKey(new Date(calYear, calMonth, dayNum));
+        const record = store.history[key] || {};
+        const done = store.games.filter((g) => Boolean(record[g.id])).length;
+        const total = store.games.length;
+        const isFuture = key > today;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-day";
+        btn.textContent = dayNum;
+        btn.disabled = isFuture;
+
+        if (isFuture) btn.classList.add("future");
+        else if (total > 0 && done === total) btn.classList.add("full");
+        else if (done > 0) btn.classList.add("partial");
+
+        if (key === selectedDateKey) btn.classList.add("selected");
+        btn.title = isFuture ? "Future date" : `${formatDateKey(key)}: ${done}/${total}`;
+
+        if (!isFuture) {
+          btn.addEventListener("click", () => {
+            selectedDateKey = key;
+            render();
+          });
+        }
+
+        calDays.appendChild(btn);
+      }
+
+      const selDay = store.history[selectedDateKey] || {};
+      const selDone = store.games.filter((g) => Boolean(selDay[g.id])).length;
+      calSelectedSummary.textContent = `${formatDateKey(selectedDateKey)} · ${selDone}/${store.games.length} completed`;
+    }
+
+    function render() {
+      const activeKey = selectedDateKey;
+      const isToday = activeKey === todayKey();
+      const activeDone = store.history[activeKey] || {};
+      if (isToday) store.history[activeKey] = activeDone;
+
+      calendarPanel.classList.toggle("open", calendarOpen);
+      toggleCalBtn.classList.toggle("active", calendarOpen);
+
+      document.body.classList.toggle("editing", editMode);
+      editOrderBtn.classList.toggle("active", editMode);
+      editOrderBtn.textContent = editMode ? "Done Editing" : "Reorder / Edit";
+      restoreDefaultsBtn.style.display = editMode ? "inline-flex" : "none";
+
+      hideCompletedBtn.classList.toggle("active", store.hideCompleted);
+      hideCompletedBtn.textContent = store.hideCompleted ? "Show Completed" : "Hide Completed";
+
+      dateEl.textContent = formatDateKey(activeKey);
+      viewingBadge.style.display = isToday ? "none" : "inline-flex";
+
+      gridEl.innerHTML = "";
+
+      const doneCount = store.games.filter((g) => Boolean(activeDone[g.id])).length;
+      const visibleGames = store.games
+        .map((game, index) => ({ game, index }))
+        .filter(({ game }) => editMode || !store.hideCompleted || !activeDone[game.id]);
+
+      if (visibleGames.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "All games completed! Turn off \"Hide Completed\" to view or replay them.";
+        gridEl.appendChild(empty);
+      }
+
+      for (const { game, index } of visibleGames) {
+        const isDone = Boolean(activeDone[game.id]);
+        const card = document.createElement("div");
+        card.className = `card${isDone ? " done" : ""}`;
+        card.draggable = editMode;
+        card.dataset.id = game.id;
+
+        if (editMode) {
+          card.addEventListener("dragstart", () => {
+            draggedId = game.id;
+            card.classList.add("dragging");
+          });
+          card.addEventListener("dragend", () => {
+            draggedId = null;
+            card.classList.remove("dragging");
+          });
+          card.addEventListener("dragover", (e) => e.preventDefault());
+          card.addEventListener("drop", (e) => {
+            e.preventDefault();
+            reorderById(draggedId, game.id);
+          });
+        }
+
+        const top = document.createElement("div");
+        top.className = "card-top";
+
+        const label = document.createElement("label");
+        label.className = "card-left";
+
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.className = "checkbox-input";
+        input.checked = isDone;
+        input.addEventListener("change", () => {
+          if (!store.history[activeKey]) store.history[activeKey] = {};
+          store.history[activeKey][game.id] = input.checked;
+          saveStore();
+          render();
+        });
+
+        const checkmark = document.createElement("span");
+        checkmark.className = "checkmark";
+        checkmark.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+        const info = document.createElement("div");
+        info.className = "info";
+        const titleRow = document.createElement("div");
+        titleRow.className = "title-row";
+        const titleEl = document.createElement("div");
+        titleEl.className = "title";
+        titleEl.textContent = game.name;
+        titleRow.appendChild(titleEl);
+        if (index < 9) {
+          const kbd = document.createElement("span");
+          kbd.className = "kbd";
+          kbd.textContent = index + 1;
+          kbd.title = `Press ${index + 1} to open`;
+          titleRow.appendChild(kbd);
+        }
+        const subEl = document.createElement("div");
+        subEl.className = "subtitle";
+        subEl.textContent = game.subtitle || "Daily game";
+        info.append(titleRow, subEl);
+
+        label.append(input, checkmark, info);
+
+        const playBtn = document.createElement("a");
+        playBtn.className = "play-btn";
+        playBtn.href = game.url;
+        playBtn.target = "_blank";
+        playBtn.rel = "noopener noreferrer";
+        playBtn.textContent = isDone ? "Replay" : "Play →";
+
+        top.append(label, playBtn);
+        card.appendChild(top);
+
+        const controls = document.createElement("div");
+        controls.className = "card-controls";
+        const hint = document.createElement("span");
+        hint.textContent = "Drag card or move:";
+        const btns = document.createElement("div");
+        btns.className = "mini-btns";
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "mini-btn";
+        upBtn.textContent = "↑";
+        upBtn.disabled = index === 0;
+        upBtn.addEventListener("click", () => moveGame(index, -1));
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "mini-btn";
+        downBtn.textContent = "↓";
+        downBtn.disabled = index === store.games.length - 1;
+        downBtn.addEventListener("click", () => moveGame(index, 1));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-btn danger";
+        delBtn.textContent = "Remove";
+        delBtn.addEventListener("click", () => deleteGame(game.id));
+
+        btns.append(upBtn, downBtn, delBtn);
+        controls.append(hint, btns);
+        card.appendChild(controls);
+
+        gridEl.appendChild(card);
+      }
+
+      const total = store.games.length;
+      progressBar.style.width = total ? `${(doneCount / total) * 100}%` : "0%";
+      renderStreakBar();
+      renderCalendar();
+      updateCountdown();
+      saveStore();
+
+      if (isToday && total > 0 && doneCount === total) {
+        bannerEl.classList.add("show");
+        if (!confettiFired) {
+          confettiFired = true;
+          launchConfetti();
+        }
+      } else {
+        bannerEl.classList.remove("show");
+        if (isToday) confettiFired = false;
+      }
+    }
+
+    toggleCalBtn.addEventListener("click", () => {
+      calendarOpen = !calendarOpen;
+      render();
+    });
+
+    document.getElementById("prevMonthBtn").addEventListener("click", () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+
+    document.getElementById("nextMonthBtn").addEventListener("click", () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+
+    document.getElementById("jumpTodayBtn").addEventListener("click", () => {
+      const now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      selectedDateKey = toKey(now);
+      render();
+    });
+
+    hideCompletedBtn.addEventListener("click", toggleHideCompleted);
+
+    editOrderBtn.addEventListener("click", () => {
+      editMode = !editMode;
+      render();
+    });
+
+    toggleAddBtn.addEventListener("click", () => {
+      addPanel.classList.toggle("open");
+      if (addPanel.classList.contains("open")) {
+        document.getElementById("gameNameInput").focus();
+      }
+    });
+
+    cancelAddBtn.addEventListener("click", () => {
+      addGameForm.reset();
+      formError.textContent = "";
+      addPanel.classList.remove("open");
+    });
+
+    addGameForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      formError.textContent = "";
+
+      const name = document.getElementById("gameNameInput").value.trim();
+      const subtitle = document.getElementById("gameSubtitleInput").value.trim() || "Custom daily game";
+      let url = document.getElementById("gameUrlInput").value.trim();
+
+      if (!name) {
+        formError.textContent = "Enter a game name.";
+        return;
+      }
+
+      try {
+        const parsed = new URL(url);
+        if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Invalid protocol");
+        url = parsed.href;
+      } catch {
+        formError.textContent = "Enter a valid URL starting with https:// or http://";
+        return;
+      }
+
+      const id = `custom_${name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}_${Date.now().toString(36)}`;
+      store.games.push({ id, name, subtitle, url });
+      addGameForm.reset();
+      addPanel.classList.remove("open");
+      confettiFired = false;
+      saveStore();
+      render();
+    });
+
+    restoreDefaultsBtn.addEventListener("click", () => {
+      if (!confirm("Restore the default games and order? Your daily history will be kept.")) return;
+      store.games = DEFAULT_GAMES.map((g) => ({ ...g }));
+      saveStore();
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "d") toggleTheme();
+      else if (key === "h") toggleHideCompleted();
+      else if (/^[1-9]$/.test(key)) {
+        const game = store.games[Number(key) - 1];
+        if (game) window.open(game.url, "_blank", "noopener,noreferrer");
+      }
+    });
+
+    function buildRecapText() {
+      const activeDone = store.history[selectedDateKey] || {};
+      const { currentStreak } = computeStreaks();
+      const doneCount = store.games.filter((g) => Boolean(activeDone[g.id])).length;
+      const lines = store.games.map((g) => `${activeDone[g.id] ? "✅" : "⬜"} ${g.name}`);
+      return [
+        `Daily Word Games — ${formatDateKey(selectedDateKey)}`,
+        `${doneCount}/${store.games.length} done · 🔥 ${currentStreak}d streak`,
+        ...lines
+      ].join("\n");
+    }
+
+    copyRecapBtn.addEventListener("click", async () => {
+      const text = buildRecapText();
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      const prev = copyRecapBtn.textContent;
+      copyRecapBtn.textContent = "Copied!";
+      setTimeout(() => { copyRecapBtn.textContent = prev; }, 1600);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      store.history[selectedDateKey] = {};
+      if (selectedDateKey === todayKey()) confettiFired = false;
+      saveStore();
+      render();
+    });
+
+    setInterval(() => {
+      updateCountdown();
+      const key = todayKey();
+      if (!store.history[key]) {
+        store.history[key] = {};
+        confettiFired = false;
+        saveStore();
+        render();
+      }
+    }, 30000);
+
+    function launchConfetti() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const canvas = document.getElementById("confetti");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#1F3D2B", "#4ADE80", "#8B5CF6", "#A78BFA", "#E8DCC4"];
+      const pieces = Array.from({ length: 90 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 150,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.2
+      }));
+
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 130) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      draw();
+    }
+
+    render();
+  </script>
+</body>
+</html>
