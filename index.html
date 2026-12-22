@@ -761,7 +761,7 @@
 
     <div class="grid" id="gameGrid"></div>
     <div class="all-done-banner" id="allDoneBanner">All done for today. Come back tomorrow!</div>
-    <div class="shortcuts-hint">Shortcuts: <strong>1–9</strong> open game · <strong>D</strong> dark/light · <strong>H</strong> hide completed</div>
+    <div class="shortcuts-hint">Shortcuts: <strong>1–9</strong> open game · <strong>D</strong> dark/light · <strong>H</strong> hide completed · <strong>Double-click card</strong> toggle done</div>
   </div>
 
   <script>
@@ -825,10 +825,13 @@
       document.getElementById("resetCountdown").textContent = `Resets in ${hours}h ${mins}m`;
     }
 
-    function mergeLinkedInDefaults(games) {
+    function mergeNewDefaults(games, removedIds = []) {
       const existingIds = new Set(games.map((g) => g.id));
-      const liGames = DEFAULT_GAMES.filter((g) => g.id.startsWith("li_") && !existingIds.has(g.id));
-      return [...games, ...liGames];
+      const hiddenIds = new Set(removedIds);
+      const added = DEFAULT_GAMES.filter(
+        (g) => !existingIds.has(g.id) && !hiddenIds.has(g.id)
+      );
+      return [...games, ...added];
     }
 
     function loadStore() {
@@ -836,28 +839,36 @@
         history: {},
         bestStreak: 0,
         games: DEFAULT_GAMES.map((g) => ({ ...g })),
+        removedIds: [],
         hideCompleted: false
       };
 
       try {
         const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
         if (raw && typeof raw === "object") {
-          const games = Array.isArray(raw.games) && raw.games.length ? raw.games : fallback.games;
+          const removedIds = Array.isArray(raw.removedIds) ? raw.removedIds : [];
+          const games = Array.isArray(raw.games) && raw.games.length
+            ? mergeNewDefaults(raw.games, removedIds)
+            : fallback.games;
           return {
             history: raw.history || {},
             bestStreak: Number(raw.bestStreak) || 0,
             games,
+            removedIds,
             hideCompleted: Boolean(raw.hideCompleted)
           };
         }
 
         const v4 = JSON.parse(localStorage.getItem("daily_word_games_v4") || "null");
         if (v4 && typeof v4 === "object") {
-          const baseGames = Array.isArray(v4.games) && v4.games.length ? v4.games : fallback.games.slice(0, 6);
+          const baseGames = Array.isArray(v4.games) && v4.games.length
+            ? v4.games
+            : fallback.games.slice(0, 6);
           return {
             history: v4.history || {},
             bestStreak: Number(v4.bestStreak) || 0,
-            games: mergeLinkedInDefaults(baseGames),
+            games: mergeNewDefaults(baseGames, []),
+            removedIds: [],
             hideCompleted: Boolean(v4.hideCompleted)
           };
         }
@@ -995,6 +1006,8 @@
         return;
       }
       store.games = store.games.filter((g) => g.id !== id);
+      if (!Array.isArray(store.removedIds)) store.removedIds = [];
+      if (!store.removedIds.includes(id)) store.removedIds.push(id);
       saveStore();
       render();
     }
@@ -1128,6 +1141,14 @@
           card.addEventListener("drop", (e) => {
             e.preventDefault();
             reorderById(draggedId, game.id);
+          });
+        } else {
+          card.addEventListener("dblclick", (e) => {
+            if (e.target.closest(".play-btn") || e.target.closest(".checkbox-input")) return;
+            if (!store.history[activeKey]) store.history[activeKey] = {};
+            store.history[activeKey][game.id] = !Boolean(activeDone[game.id]);
+            saveStore();
+            render();
           });
         }
 
@@ -1315,6 +1336,7 @@
 
     restoreDefaultsBtn.addEventListener("click", () => {
       if (!confirm("Restore the default games and order? Your daily history will be kept.")) return;
+      store.removedIds = [];
       store.games = DEFAULT_GAMES.map((g) => ({ ...g }));
       saveStore();
       render();
