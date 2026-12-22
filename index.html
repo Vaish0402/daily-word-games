@@ -1355,6 +1355,12 @@
       }
     });
 
+    function trackEvent(path, title) {
+      if (window.goatcounter && typeof window.goatcounter.count === "function") {
+        window.goatcounter.count({ path, title, event: true });
+      }
+    }
+
     function buildRecapText() {
       const activeDone = store.history[selectedDateKey] || {};
       const { currentStreak } = computeStreaks();
@@ -1379,6 +1385,7 @@
         document.execCommand("copy");
         ta.remove();
       }
+      trackEvent("copy-recap", "Copied daily recap");
       const prev = copyRecapBtn.textContent;
       copyRecapBtn.textContent = "Copied!";
       setTimeout(() => { copyRecapBtn.textContent = prev; }, 1600);
@@ -1447,5 +1454,7 @@
 
     render();
   </script>
+  <script data-goatcounter="https://dailygameshub.goatcounter.com/count"
+          async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
